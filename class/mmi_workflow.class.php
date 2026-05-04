@@ -85,7 +85,7 @@ class mmi_workflow extends mmi_generic_1_0
 		// Check already sent
 		$sql = 'SELECT 1
 			FROM '.MAIN_DB_PREFIX.'actioncomm a
-			WHERE a.code="AC_BILL_SENTBYMAIL" AND a.elementtype="invoice" AND a.fk_element='.$invoice->id.'
+			WHERE a.code="AC_BILL_SENTBYMAIL" AND a.elementtype="invoice" AND a.fk_element='.((int) $invoice->id).'
 			LIMIT 1';
 		//echo $sql;
 		$q = $db->query($sql);
@@ -113,7 +113,7 @@ class mmi_workflow extends mmi_generic_1_0
 
 		$sql = 'SELECT SUM(ip.amount) paid
 			FROM '.MAIN_DB_PREFIX.'paiement_object ip
-			WHERE ip.fk_object='.$object->id;
+			WHERE ip.fk_object='.((int) $object->id);
 		$q2 = $db->query($sql);
 		if (!$q2 || !($row = $q2->fetch_object()))
 			return;
@@ -149,7 +149,7 @@ class mmi_workflow extends mmi_generic_1_0
 			$object->valid($user);
 			if ($statut==Commande::STATUS_SHIPMENTONPROCESS) {
 				$sql = 'UPDATE '.MAIN_DB_PREFIX.'commande SET fk_statut='.Commande::STATUS_SHIPMENTONPROCESS.'
-					WHERE rowid='.$object->id;
+					WHERE rowid='.((int) $object->id);
 				$q2 = $db->query($sql);
 				if (!$q2) {
 					// @todo error
@@ -180,7 +180,7 @@ class mmi_workflow extends mmi_generic_1_0
 		// Si pas de paiement, rien à corriger...
 		$sql = 'SELECT SUM(ip.amount) paid
 			FROM '.MAIN_DB_PREFIX.'paiement_facture ip
-			WHERE ip.fk_facture='.$object->id;
+			WHERE ip.fk_facture='.((int) $object->id);
 		$q2 = $db->query($sql);
 		if (!$q2 || !($row = $q2->fetch_object()))
 			return;
@@ -267,13 +267,13 @@ class mmi_workflow extends mmi_generic_1_0
 		// Update "emailsent" field
 		$sql = 'SELECT *
 			FROM '.MAIN_DB_PREFIX.'facture_extrafields
-				WHERE fk_object='.$invoice->id;
+				WHERE fk_object='.((int) $invoice->id);
 		$q = $db->query($sql);
 		if ($q && ($row = $q->fetch_object())) {
 			if (!$row->emailsent) {
 				$sql = 'UPDATE '.MAIN_DB_PREFIX.'facture_extrafields
 					SET emailsent=1
-					WHERE fk_object='.$invoice->id;
+					WHERE fk_object='.((int) $invoice->id);
 				$db->query($sql);
 			}
 		}
@@ -281,7 +281,7 @@ class mmi_workflow extends mmi_generic_1_0
 			$sql = 'INSERT INTO '.MAIN_DB_PREFIX.'facture_extrafields
 				(fk_object, emailsent)
 				VALUES
-				('.$invoice->id.', 1)';
+				('.((int) $invoice->id).', 1)';
 			$db->query($sql);
 		}
 		//var_dump($sql);
@@ -378,7 +378,7 @@ class mmi_workflow extends mmi_generic_1_0
 					LEFT JOIN '.MAIN_DB_PREFIX.'product p ON p.rowid=pl.fk_product 
 					LEFT JOIN '.MAIN_DB_PREFIX.'product_stock ps ON ps.fk_product=pl.fk_product 
 					LEFT JOIN '.MAIN_DB_PREFIX.'product_batch pb ON pb.batch=pl.batch AND pb.fk_product_stock=ps.rowid
-					WHERE pl.rowid = '.$lot['fk_product_lot'];
+					WHERE pl.rowid = '.((int) $lot['fk_product_lot']);
 				$q = $db->query($sql);
 				if($row=$q->fetch_assoc()) {
 					$lot = array_merge($lot, $row);
@@ -661,7 +661,7 @@ class mmi_workflow extends mmi_generic_1_0
 		return $db->query("UPDATE ".MAIN_DB_PREFIX."facture i
 			LEFT JOIN ".MAIN_DB_PREFIX."accounting_bookkeeping j ON j.doc_type='customer_invoice' AND j.fk_doc=i.rowid
 			SET i.fk_statut=0
-			WHERE i.rowid=".$invoice->id." AND j.rowid IS NULL");
+			WHERE i.rowid=".((int) $invoice->id)." AND j.rowid IS NULL");
 	}
 
 	public static function order_1clic_invoice_shipping($user, Commande $order)
@@ -692,6 +692,8 @@ class mmi_workflow extends mmi_generic_1_0
 	public static function commande_expedition($id)
 	{
 		global $db;
+
+		$id = (int) $id;
 
 		$sql = 'SELECT cl.rowid, cl.qty, SUM(ed.qty) qty_expe
 			FROM '.MAIN_DB_PREFIX.'commandedet cl
@@ -731,6 +733,8 @@ class mmi_workflow extends mmi_generic_1_0
 	public static function commande_four_reception($id)
 	{
 		global $user, $db;
+
+		$id = (int) $id;
 
 		$sql = 'SELECT cl.rowid, cl.qty, SUM(cd.qty) qty_recpt
 			FROM '.MAIN_DB_PREFIX.'commande_fournisseurdet cl

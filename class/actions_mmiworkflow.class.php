@@ -86,7 +86,7 @@ class ActionsMMIWorkflow extends MMI_Actions_1_0
 			if (getDolGlobalString('MMI_ORDER_DRAFTIFY') && $user->rights->mmiworkflow->commande->draftify) {
 				$q = $this->db->query("SELECT 1
 					FROM ".MAIN_DB_PREFIX."commande c
-					WHERE c.rowid=".$object->id." AND c.fk_statut > 0");
+					WHERE c.rowid=".((int) $object->id)." AND c.fk_statut > 0");
 				//var_dump($q);
 				if ($q->num_rows) {
 					$link = '?id='.$object->id.'&action=draftify';
@@ -121,7 +121,7 @@ class ActionsMMIWorkflow extends MMI_Actions_1_0
 			$q = $this->db->query("SELECT 1
 				FROM ".MAIN_DB_PREFIX."facture i
 				LEFT JOIN ".MAIN_DB_PREFIX."accounting_bookkeeping j ON j.doc_type='customer_invoice' AND j.fk_doc=i.rowid
-				WHERE i.rowid=".$object->id." AND i.fk_statut > 0 AND j.rowid IS NULL");
+				WHERE i.rowid=".((int) $object->id)." AND i.fk_statut > 0 AND j.rowid IS NULL");
 			//var_dump($q);
 			$nocompta = ($q->num_rows);
 
@@ -192,7 +192,7 @@ class ActionsMMIWorkflow extends MMI_Actions_1_0
 					// @todo check pas envoyée au client !
 					$sql = "UPDATE ".MAIN_DB_PREFIX."commande c
 						SET c.fk_statut=0
-						WHERE c.rowid=".$object->id;
+						WHERE c.rowid=".((int) $object->id);
 					//var_dump($object);
 					//die($sql);
 					$this->db->query($sql);
