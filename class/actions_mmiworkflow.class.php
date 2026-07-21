@@ -190,12 +190,11 @@ class ActionsMMIWorkflow extends MMI_Actions_1_0
 			if ($action === 'draftify') {
 				if (getDolGlobalString('MMI_ORDER_DRAFTIFY') && $user->rights->mmiworkflow->commande->draftify) {
 					// @todo check pas envoyée au client !
-					$sql = "UPDATE ".MAIN_DB_PREFIX."commande c
-						SET c.fk_statut=0
-						WHERE c.rowid=".((int) $object->id);
-					//var_dump($object);
-					//die($sql);
-					$this->db->query($sql);
+					// setDraft plutôt que l'UPDATE SQL direct : trigger ORDER_UNVALIDATE,
+					// fk_user_modif et logique stock conservés (RM2381)
+					if ($object->setDraft($user) < 0) {
+						setEventMessages($object->error, $object->errors, 'errors');
+					}
 				}
 			}
 			// Fix bug 1ct Presta & co
