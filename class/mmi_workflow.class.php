@@ -697,7 +697,7 @@ class mmi_workflow extends mmi_generic_1_0
 
 		$sql = 'SELECT cl.rowid, cl.qty, SUM(ed.qty) qty_expe
 			FROM '.MAIN_DB_PREFIX.'commandedet cl
-			LEFT JOIN '.MAIN_DB_PREFIX.'expeditiondet ed ON ed.fk_origin_line=cl.rowid
+			LEFT JOIN '.MAIN_DB_PREFIX.'expeditiondet ed ON ed.fk_elementdet=cl.rowid
 			LEFT JOIN '.MAIN_DB_PREFIX.'product p ON p.rowid=cl.fk_product
 			LEFT JOIN '.MAIN_DB_PREFIX.'product_extrafields p2 ON p2.fk_object=cl.fk_product
 			WHERE cl.fk_commande='.$id.' AND cl.qty > 0 AND cl.product_type=0 AND (p2.rowid IS NULL OR p2.compose IS NULL OR p2.compose=0)
@@ -738,7 +738,7 @@ class mmi_workflow extends mmi_generic_1_0
 
 		$sql = 'SELECT cl.rowid, cl.qty, SUM(cd.qty) qty_recpt
 			FROM '.MAIN_DB_PREFIX.'commande_fournisseurdet cl
-			LEFT JOIN '.MAIN_DB_PREFIX.'commande_fournisseur_dispatch cd ON cd.fk_commande=cl.fk_commande AND cd.fk_commandefourndet=cl.rowid
+			LEFT JOIN '.MAIN_DB_PREFIX.'receptiondet_batch cd ON cd.fk_element=cl.fk_commande AND cd.fk_elementdet=cl.rowid
 			LEFT JOIN '.MAIN_DB_PREFIX.'reception r ON r.rowid=cd.fk_reception
 			WHERE cl.fk_commande='.$id.'
 			GROUP BY cl.rowid
