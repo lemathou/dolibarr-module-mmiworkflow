@@ -300,7 +300,7 @@ class mmi_workflow extends mmi_generic_1_0
 	 *
 	 *   1. un LOT explicite (`fk_product_lot`, posé en caisse) : c'est ce lot et aucun autre ;
 	 *   2. un PALIER (`palier`) : la bande vendue, complétée au besoin par une bande MOINS
-	 *      dégradée, jamais plus (cf. `MMIProductDluo_LotPicker::lotsPourPalier`).
+	 *      dégradée, jamais plus (cf. `MMIProductDluo_LotPicker::lotsForTier`).
 	 *
 	 * Sans palier ni lot, ou sans le module `mmiproductdluo`, on ne contraint rien : le
 	 * comportement d'origine est conservé tel quel.
@@ -308,10 +308,10 @@ class mmi_workflow extends mmi_generic_1_0
 	 * @param Product $product
 	 * @param object  $line         ligne de commande ; ses extrafields portent palier et lot
 	 * @param array   $productlots  batch => DDM, déjà trié par l'appelant
-	 * @param string  $restreint    (sortie) motif lisible de la restriction, '' si aucune
+	 * @param string  $restriction  (sortie) motif lisible de la restriction, '' si aucune
 	 * @return array  le tableau restreint et réordonné, ou inchangé
 	 */
-	protected static function lots_de_la_ligne($product, $line, $productlots, &$restreint = '')
+	protected static function lots_for_line($product, $line, $productlots, &$restriction = '')
 	{
 		global $db;
 
@@ -323,51 +323,51 @@ class mmi_workflow extends mmi_generic_1_0
 			$line->fetch_optionals();
 			$opts = is_array($line->array_options) ? $line->array_options : array();
 		}
-		$palier = isset($opts['options_palier']) ? $opts['options_palier'] : '';
+		$tier = isset($opts['options_palier']) ? $opts['options_palier'] : '';
 		$fk_lot = isset($opts['options_fk_product_lot']) ? (int) $opts['options_fk_product_lot'] : 0;
 
-		if (empty($palier) && empty($fk_lot)) {
+		if (empty($tier) && empty($fk_lot)) {
 			return $productlots;        // rien n'a été promis : on ne contraint rien
 		}
 
 		dol_include_once('/custom/mmiproductdluo/class/mmiproductdluo_lotpicker.class.php');
 		if (!class_exists('MMIProductDluo_LotPicker')) {
-			dol_syslog('mmi_workflow::lots_de_la_ligne() RM3039 — mmiproductdluo absent, picking non contraint', LOG_WARNING);
+			dol_syslog('mmi_workflow::lots_for_line() RM3039 — mmiproductdluo absent, picking non contraint', LOG_WARNING);
 
 			return $productlots;
 		}
 
 		$picker = new MMIProductDluo_LotPicker($db);
-		$tous = $picker->lotsForProduct($product->id);
+		$all_lots = $picker->lotsForProduct($product->id);
 
 		// 1. Un lot désigné sur la ligne fait foi, palier ou pas.
 		if (!empty($fk_lot)) {
-			foreach ($tous as $lot) {
+			foreach ($all_lots as $lot) {
 				if ((int) $lot['fk_product_lot'] === $fk_lot && isset($productlots[$lot['batch']])) {
-					$restreint = 'le lot '.$lot['batch'].' a été désigné sur la ligne';
+					$restriction = 'le lot '.$lot['batch'].' a été désigné sur la ligne';
 
 					return array($lot['batch'] => $productlots[$lot['batch']]);
 				}
 			}
 			// Le lot désigné n'est plus en stock : on ne se rabat pas en silence sur un autre.
-			$restreint = 'le lot désigné sur la ligne (#'.$fk_lot.') n\'est plus disponible';
+			$restriction = 'le lot désigné sur la ligne (#'.$fk_lot.') n\'est plus disponible';
 
 			return array();
 		}
 
 		// 2. Sinon la bande vendue, complétée seulement par du moins dégradé.
-		$autorises = MMIProductDluo_LotPicker::lotsPourPalier(
-			$tous, $palier, MMIProductDluo_LotPicker::bornes()
+		$allowed = MMIProductDluo_LotPicker::lotsForTier(
+			$all_lots, $tier, MMIProductDluo_LotPicker::bornes()
 		);
-		$ordonnes = array();
-		foreach ($autorises as $lot) {
+		$ordered = array();
+		foreach ($allowed as $lot) {
 			if (isset($productlots[$lot['batch']])) {
-				$ordonnes[$lot['batch']] = $productlots[$lot['batch']];
+				$ordered[$lot['batch']] = $productlots[$lot['batch']];
 			}
 		}
-		$restreint = 'la ligne a été vendue en « '.$palier.' »';
+		$restriction = 'la ligne a été vendue en « '.$tier.' »';
 
-		return $ordonnes;
+		return $ordered;
 	}
 
 	public static function order_1clic_shipping($user, $order, $validate=true, $lots=[])
@@ -513,10 +513,10 @@ class mmi_workflow extends mmi_generic_1_0
 			// cbien de ce produit est dans l'expé
 			// (permet de savoir lorsqu'on s'arrête)
 			$subtotalqty = 0;
-			// RM3039 — renseigné par lots_de_la_ligne() : dit POURQUOI le choix a été restreint,
+			// RM3039 — renseigné par lots_for_line() : dit POURQUOI le choix a été restreint,
 			// pour que le message d'erreur ne parle pas de « stock indisponible » quand du stock
 			// existe mais dans une bande qu'on n'a pas le droit de servir.
-			$restreint = '';
+			$restriction = '';
 
 			// Parcours entrepots
 			// @todo préférer $warehouse_id & enfants
@@ -586,7 +586,7 @@ class mmi_workflow extends mmi_generic_1_0
 						// RM3039 — la ligne commande une BANDE (palier), parfois un lot précis :
 						// on s'y tient au lieu de reprendre un FIFO toutes bandes confondues, qui
 						// servait de la date courte à qui avait acheté de la date longue.
-						$productlots = static::lots_de_la_ligne($product, $line, $productlots, $restreint);
+						$productlots = static::lots_for_line($product, $line, $productlots, $restriction);
 
 						// Parcours des lot par ordre de DDM
 						foreach($productlots as $batch=>$batch_ddm) {
@@ -646,8 +646,8 @@ class mmi_workflow extends mmi_generic_1_0
 				// RM3039 — distinguer les deux causes : il n'y a vraiment plus de stock, ou il en
 				// reste mais hors de la bande vendue. Sans cette nuance, l'opérateur voit « stock
 				// indisponible » devant un stock qu'il a sous les yeux, et conclut à un bug.
-				if ($restreint !== '') {
-					$msg = 'Expédition impossible pour '.$product->label.' : '.$restreint
+				if ($restriction !== '') {
+					$msg = 'Expédition impossible pour '.$product->label.' : '.$restriction
 						.' — '.$subtotalqty.' sur '.$line->qty.' servies. Du stock peut rester dans'
 						.' une bande qu\'on ne s\'autorise pas à servir (RM3039).';
 					setEventMessages($msg, null, 'errors');

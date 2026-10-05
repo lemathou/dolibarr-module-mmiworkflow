@@ -225,9 +225,9 @@ class ActionsMMIWorkflow extends MMI_Actions_1_0
 			// Expédition en 1 clic (RM3039)
 			if ($action === '1clic_shipping') {
 				if (getDolGlobalString('MMI_ORDER_1CLIC_SHIPPING') && $user->rights->expedition->creer) {
-					$expe = mmi_workflow::order_1clic_shipping($user, $object, true);
-					if (!empty($expe) && !empty($expe->id)) {
-						setEventMessages($langs->trans("MMI1ClickOrderShippingDone", $expe->ref), null, 'mesgs');
+					$shipment = mmi_workflow::order_1clic_shipping($user, $object, true);
+					if (!empty($shipment) && !empty($shipment->id)) {
+						setEventMessages($langs->trans("MMI1ClickOrderShippingDone", $shipment->ref), null, 'mesgs');
 					}
 					// En échec, order_1clic_shipping() a déjà posé ses messages — dont le motif
 					// exact quand le picking a été restreint par un palier ou un lot.
