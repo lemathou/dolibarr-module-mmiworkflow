@@ -103,6 +103,19 @@ class ActionsMMIWorkflow extends MMI_Actions_1_0
 				$link = '?id='.$object->id.'&action=vat_tx_fix';
 				echo "<a class='butAction' href='".$link."'>".$langs->trans("MMIVATTxFix")."</a>";
 			}
+			// Expédition en 1 clic, en respectant les lots/paliers de la commande (RM3039).
+			// L'écran standard de création d'expédition pré-remplit les quantités en FIFO sur
+			// TOUS les lots du produit, et le lot y est un champ caché : l'opérateur ne peut pas
+			// corriger le choix. Ce bouton passe par order_1clic_shipping(), qui s'en tient à ce
+			// que la ligne a vendu — le lot désigné, sinon la bande du palier.
+			if (getDolGlobalString('MMI_ORDER_1CLIC_SHIPPING') && (int) $object->status >= Commande::STATUS_VALIDATED) {
+				$link = '?id='.$object->id.'&action=1clic_shipping';
+				if ($user->rights->expedition->creer) {
+					echo "<a class='butAction' href='".$link."' onclick='return confirm(\"".addslashes($langs->trans("MMI1ClickOrderShippingConfirm"))."\")'>".$langs->trans("MMI1ClickOrderShipping")."</a>";
+				} else {
+					echo "<span class='butActionRefused classfortooltip' title='".$langs->trans("MMISetExpeOKNotRight")."'>".$langs->trans("MMI1ClickOrderShipping")."</span>";
+				}
+			}
 			// Marquer expédié tout
 			if (getDolGlobalString('MMI_ORDER_SET_EXPE_OK') && (int)$object->status>=Commande::STATUS_VALIDATED && empty(
 				$object->array_options['options_expe_ok'])) {
@@ -207,6 +220,17 @@ class ActionsMMIWorkflow extends MMI_Actions_1_0
 			if ($action === 'vat_tx_fix') {
 				if (getDolGlobalString('MMI_VAT_TX_FIX')) {
 					mmi_workflow::order_vat_tx_fix($user, $object);
+				}
+			}
+			// Expédition en 1 clic (RM3039)
+			if ($action === '1clic_shipping') {
+				if (getDolGlobalString('MMI_ORDER_1CLIC_SHIPPING') && $user->rights->expedition->creer) {
+					$expe = mmi_workflow::order_1clic_shipping($user, $object, true);
+					if (!empty($expe) && !empty($expe->id)) {
+						setEventMessages($langs->trans("MMI1ClickOrderShippingDone", $expe->ref), null, 'mesgs');
+					}
+					// En échec, order_1clic_shipping() a déjà posé ses messages — dont le motif
+					// exact quand le picking a été restreint par un palier ou un lot.
 				}
 			}
 			// Marquer expe ok

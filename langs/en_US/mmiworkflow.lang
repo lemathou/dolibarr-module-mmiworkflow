@@ -38,6 +38,7 @@ MMI_ORDER_1CLIC_INVOICE_DELAY = Delay invoicing until delivery
 MMI_ORDER_1CLIC_INVOICE_EMAIL_AUTO = Auto-send the invoice by email
 MMI_ORDER_1CLIC_INVOICE_EMAIL_AUTO_NOPRO = Do not auto-send invoice for professional customers
 MMI_ORDER_1CLIC_API_SHIPPING = Enable auto shipment creation through the REST API
+MMI_ORDER_1CLIC_SHIPPING = "1 Click Shipment" button on the order (honours lots and tiers)
 MMI_INVOICE_EMAILSEND = Button to send invoices by email directly
 
 MMI_ORDER_SET_EXPE_OK = Button on order "Mark all products shipped" (extra field)
@@ -92,6 +93,9 @@ MMIWorkflowPermissionInvoiceDraftify = Re-open paid invoices as draft
 MMIInvoiceDraftify = Re-open as draft
 MMI1ClickOrderInvoiceShipping = 1-click invoice & shipping
 MMI1ClickOrderInvoiceShippingConfirm = Are you sure you want to invoice and ship?
+MMI1ClickOrderShipping = 1 Click Shipment
+MMI1ClickOrderShippingConfirm = Create and validate the shipment, honouring the order lots and tiers?
+MMI1ClickOrderShippingDone = Shipment %s created and validated
 MMIInvoiceEmailSend = Quick email send
 MMI1ctFix = Fix 1ct bug
 MMISetExpeOK = Mark "fully shipped"
