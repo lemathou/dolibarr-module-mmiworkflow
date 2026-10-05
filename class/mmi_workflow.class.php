@@ -288,6 +288,88 @@ class mmi_workflow extends mmi_generic_1_0
 	}
 
 	// Création expédition
+	/**
+	 * Les lots qu'on s'autorise à servir pour une ligne, dans l'ordre où les prendre. RM3039.
+	 *
+	 * Dolibarr, laissé à lui-même, trie TOUS les lots du produit par DDM croissante et sert le
+	 * plus proche. Il servait donc de la « date courte » à un client qui avait acheté — et payé —
+	 * de la « date longue », sans que rien ne le signale : côté boutique l'allocation restait
+	 * correcte, seule l'expédition divergeait (commande Presta 15616 / expédition Doli 17295).
+	 *
+	 * Depuis RM3040 la ligne porte ce qu'elle a vendu. Deux cas, du plus précis au plus large :
+	 *
+	 *   1. un LOT explicite (`fk_product_lot`, posé en caisse) : c'est ce lot et aucun autre ;
+	 *   2. un PALIER (`palier`) : la bande vendue, complétée au besoin par une bande MOINS
+	 *      dégradée, jamais plus (cf. `MMIProductDluo_LotPicker::lotsForTier`).
+	 *
+	 * Sans palier ni lot, ou sans le module `mmiproductdluo`, on ne contraint rien : le
+	 * comportement d'origine est conservé tel quel.
+	 *
+	 * @param Product $product
+	 * @param object  $line         ligne de commande ; ses extrafields portent palier et lot
+	 * @param array   $productlots  batch => DDM, déjà trié par l'appelant
+	 * @param string  $restriction  (sortie) motif lisible de la restriction, '' si aucune
+	 * @return array  le tableau restreint et réordonné, ou inchangé
+	 */
+	protected static function lots_for_line($product, $line, $productlots, &$restriction = '')
+	{
+		global $db;
+
+		$opts = isset($line->array_options) && is_array($line->array_options) ? $line->array_options : array();
+		// Les extrafields de ligne arrivent chargés quand la commande vient de Commande::fetch(),
+		// pas forcément par d'autres chemins : sans ce filet, on ne verrait aucun palier et on
+		// retomberait silencieusement dans le FIFO qu'on veut justement éviter.
+		if (empty($opts) && !empty($line->id) && method_exists($line, 'fetch_optionals')) {
+			$line->fetch_optionals();
+			$opts = is_array($line->array_options) ? $line->array_options : array();
+		}
+		$tier = isset($opts['options_palier']) ? $opts['options_palier'] : '';
+		$fk_lot = isset($opts['options_fk_product_lot']) ? (int) $opts['options_fk_product_lot'] : 0;
+
+		if (empty($tier) && empty($fk_lot)) {
+			return $productlots;        // rien n'a été promis : on ne contraint rien
+		}
+
+		dol_include_once('/custom/mmiproductdluo/class/mmiproductdluo_lotpicker.class.php');
+		if (!class_exists('MMIProductDluo_LotPicker')) {
+			dol_syslog('mmi_workflow::lots_for_line() RM3039 — mmiproductdluo absent, picking non contraint', LOG_WARNING);
+
+			return $productlots;
+		}
+
+		$picker = new MMIProductDluo_LotPicker($db);
+		$all_lots = $picker->lotsForProduct($product->id);
+
+		// 1. Un lot désigné sur la ligne fait foi, palier ou pas.
+		if (!empty($fk_lot)) {
+			foreach ($all_lots as $lot) {
+				if ((int) $lot['fk_product_lot'] === $fk_lot && isset($productlots[$lot['batch']])) {
+					$restriction = 'le lot '.$lot['batch'].' a été désigné sur la ligne';
+
+					return array($lot['batch'] => $productlots[$lot['batch']]);
+				}
+			}
+			// Le lot désigné n'est plus en stock : on ne se rabat pas en silence sur un autre.
+			$restriction = 'le lot désigné sur la ligne (#'.$fk_lot.') n\'est plus disponible';
+
+			return array();
+		}
+
+		// 2. Sinon la bande vendue, complétée seulement par du moins dégradé.
+		$allowed = MMIProductDluo_LotPicker::lotsForTier(
+			$all_lots, $tier, MMIProductDluo_LotPicker::bornes()
+		);
+		$ordered = array();
+		foreach ($allowed as $lot) {
+			if (isset($productlots[$lot['batch']])) {
+				$ordered[$lot['batch']] = $productlots[$lot['batch']];
+			}
+		}
+		$restriction = 'la ligne a été vendue en « '.$tier.' »';
+
+		return $ordered;
+	}
+
 	public static function order_1clic_shipping($user, $order, $validate=true, $lots=[])
 	{
 		//var_dump($order); die();
@@ -431,6 +513,10 @@ class mmi_workflow extends mmi_generic_1_0
 			// cbien de ce produit est dans l'expé
 			// (permet de savoir lorsqu'on s'arrête)
 			$subtotalqty = 0;
+			// RM3039 — renseigné par lots_for_line() : dit POURQUOI le choix a été restreint,
+			// pour que le message d'erreur ne parle pas de « stock indisponible » quand du stock
+			// existe mais dans une bande qu'on n'a pas le droit de servir.
+			$restriction = '';
 
 			// Parcours entrepots
 			// @todo préférer $warehouse_id & enfants
@@ -497,6 +583,11 @@ class mmi_workflow extends mmi_generic_1_0
 						}
 					}
 					else {
+						// RM3039 — la ligne commande une BANDE (palier), parfois un lot précis :
+						// on s'y tient au lieu de reprendre un FIFO toutes bandes confondues, qui
+						// servait de la date courte à qui avait acheté de la date longue.
+						$productlots = static::lots_for_line($product, $line, $productlots, $restriction);
+
 						// Parcours des lot par ordre de DDM
 						foreach($productlots as $batch=>$batch_ddm) {
 							// Parcours des dépôts
@@ -552,8 +643,19 @@ class mmi_workflow extends mmi_generic_1_0
 			// Pas assez de produit -> on stoppe
 			if ($subtotalqty < $line->qty) {
 				//var_dump($product->label);
-				setEventMessages($langs->trans("ErrorProductStockUnavailable", $product->label), null, 'errors');
-				dol_syslog($langs->trans("ErrorProductStockUnavailable", $product->label), LOG_ERR);
+				// RM3039 — distinguer les deux causes : il n'y a vraiment plus de stock, ou il en
+				// reste mais hors de la bande vendue. Sans cette nuance, l'opérateur voit « stock
+				// indisponible » devant un stock qu'il a sous les yeux, et conclut à un bug.
+				if ($restriction !== '') {
+					$msg = 'Expédition impossible pour '.$product->label.' : '.$restriction
+						.' — '.$subtotalqty.' sur '.$line->qty.' servies. Du stock peut rester dans'
+						.' une bande qu\'on ne s\'autorise pas à servir (RM3039).';
+					setEventMessages($msg, null, 'errors');
+					dol_syslog('mmi_workflow::order_1clic_shipping() RM3039 — '.$msg, LOG_ERR);
+				} else {
+					setEventMessages($langs->trans("ErrorProductStockUnavailable", $product->label), null, 'errors');
+					dol_syslog($langs->trans("ErrorProductStockUnavailable", $product->label), LOG_ERR);
+				}
 				$error++;
 				break;
 			}

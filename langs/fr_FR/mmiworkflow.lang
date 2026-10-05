@@ -38,6 +38,7 @@ MMI_ORDER_1CLIC_INVOICE_DELAY = Décaler la facturation à la livraison
 MMI_ORDER_1CLIC_INVOICE_EMAIL_AUTO = Envoyer automatiquement la facture par email
 MMI_ORDER_1CLIC_INVOICE_EMAIL_AUTO_NOPRO = Ne pas envoyer la facture automatiquement pour les pro
 MMI_ORDER_1CLIC_API_SHIPPING = Activer les expéditions auto via l'API REST
+MMI_ORDER_1CLIC_SHIPPING = Bouton « 1 Clic Expédition » sur la commande (respecte les lots et paliers)
 MMI_INVOICE_EMAILSEND = Bouton pour envoyer des factures par email directement
 
 MMI_ORDER_SET_EXPE_OK = Bouton dans commande "Marquer tous les produits expédiés" (champ supplémentaire)
@@ -91,6 +92,9 @@ MMIWorkflowPermissionInvoiceDraftify = Réouvrir les factures payées
 MMIInvoiceDraftify = Réouvrir en Brouillon
 MMI1ClickOrderInvoiceShipping = 1 Clic Facture & Expé
 MMI1ClickOrderInvoiceShippingConfirm = Êtes-vous certain de vouloir FActurer et Expédier ?
+MMI1ClickOrderShipping = 1 Clic Expédition
+MMI1ClickOrderShippingConfirm = Créer et valider l'expédition en respectant les lots et paliers de la commande ?
+MMI1ClickOrderShippingDone = Expédition %s créée et validée
 MMIInvoiceEmailSend = Envoi express email
 MMI1ctFix = Fix Bug 1ct
 MMISetExpeOK = Marquer "expédié tout"
