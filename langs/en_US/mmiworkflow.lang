@@ -107,3 +107,4 @@ MMISetExpeOKNotRight = You need the permission to create a shipment to change th
 OrderInValidatedStatusAlert = Some orders have no shipment: %s
 ErrorProductStockUnavailable = Insufficient stock for product: %s
 SfCstCannotValidWithFreeLine = Free line(s) detected — validation not allowed
+descWORKFLOW_PROPAL_AUTOCREATE_ORDER_IFNOTEXISTS=Automatically create a sales order after a commercial proposal is signed only if the is no order already linked to the proposal
