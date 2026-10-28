@@ -41,6 +41,7 @@ $arrayofparameters = array(
 	'MMI_ORDER_1CLIC_INVOICE_EMAIL_AUTO'=>array('type'=>'yesno','enabled'=>1),
 	'MMI_ORDER_1CLIC_INVOICE_EMAIL_AUTO_NOPRO'=>array('type'=>'yesno','enabled'=>1),
 	'MMI_ORDER_1CLIC_API_SHIPPING'=>array('type'=>'yesno','enabled'=>1),
+	'MMI_ORDER_1CLIC_SHIPPING'=>array('type'=>'yesno','enabled'=>1), // RM3039
 	'MMI_INVOICE_EMAILSEND'=>array('type'=>'yesno','enabled'=>1),
 
 	'Shipping'=>array('type'=>'separator','enabled'=>1),
