@@ -234,6 +234,19 @@ class mmi_workflow extends mmi_generic_1_0
 		// @todo...
 	}
 
+	/**
+	 * Invoice documents directory, as configured in Dolibarr ($dolibarr_main_data_root),
+	 * never derived from the code location (RM3611).
+	 */
+	public static function invoice_dir_output($invoice)
+	{
+		global $conf;
+
+		$entity = !empty($invoice->entity) ? $invoice->entity : $conf->entity;
+
+		return !empty($conf->facture->multidir_output[$entity]) ? $conf->facture->multidir_output[$entity] : $conf->facture->dir_output;
+	}
+
 	public static function invoice_email($user, $invoice)
 	{
 		global $conf, $langs, $db, $soc, $hookmanager;
@@ -261,7 +274,7 @@ class mmi_workflow extends mmi_generic_1_0
 			.'A bientôt !'."\r\n\r\n"
 			.'L\'équipe '.getDolGlobalString('MAIN_INFO_SOCIETE_NOM')."\r\n";
 		$toselect = [$invoice->id];
-		$uploaddir = DOL_DOCUMENT_ROOT.'/../documents/facture';
+		$uploaddir = static::invoice_dir_output($invoice);
 		require DOL_DOCUMENT_ROOT.'/core/actions_massactions.inc.php';
 
 		// Update "emailsent" field
