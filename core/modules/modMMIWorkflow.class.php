@@ -429,6 +429,15 @@ class modMMIWorkflow extends DolibarrModules
 	{
 		global $conf, $langs;
 
+		require_once __DIR__.'/../../lib/mmi_parameters.lib.php';
+		$paramFile = __DIR__.'/../../core/parameters.inc.php';
+		if (is_file($paramFile)) {
+			$arrayofparameters = array();
+			require $paramFile;
+			$this->const = mmi_parameters_merge_const($this->const, $arrayofparameters);
+		}
+
+
 		$result = $this->_load_tables('/mmiworkflow/sql/');
 		if ($result < 0) {
 			return -1; // Do not activate module if error 'not allowed' returned when loading module SQL queries (the _load_table run sql with run_sql with the error allowed parameter set to 'default')
