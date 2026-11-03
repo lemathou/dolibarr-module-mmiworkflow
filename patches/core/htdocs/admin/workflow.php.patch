@@ -1,0 +1,26 @@
+diff --git a/htdocs/admin/workflow.php b/htdocs/admin/workflow.php
+index 3272e7174dc..06493eeb727 100644
+--- a/htdocs/admin/workflow.php
++++ b/htdocs/admin/workflow.php
+@@ -35,7 +35,7 @@ if (!$user->admin) {
+ }
+ 
+ // Load translation files required by the page
+-$langs->loadLangs(array("admin", "workflow", "propal", "workflow", "orders", "supplier_proposal", "receptions", "errors", 'sendings'));
++$langs->loadLangs(array("admin", "workflow", "propal", "workflow", "orders", "supplier_proposal", "receptions", "errors", 'sendings', "mmiworkflow@mmiworkflow"));
+ 
+ $action = GETPOST('action', 'aZ09');
+ 
+@@ -67,6 +67,12 @@ $workflowcodes = array(
+ 		'enabled' => (isModEnabled("propal") && isModEnabled('order')),
+ 		'picto' => 'order'
+ 	),
++	'WORKFLOW_PROPAL_AUTOCREATE_ORDER_IFNOTEXISTS' => array(
++		'family' => 'create',
++		'position' => 11,
++		'enabled' => (isModEnabled("propal") && isModEnabled('order')),
++		'picto' => 'order'
++	),
+ 	'WORKFLOW_ORDER_AUTOCREATE_INVOICE' => array(
+ 		'family' => 'create',
+ 		'position' => 20,
