@@ -16,14 +16,14 @@ $arrayofparameters = array(
 	'MMI_ORDER_1CLIC_INVOICE_EMAIL_AUTO'=>array('type'=>'yesno','enabled'=>1, 'default'=>0),
 	'MMI_ORDER_1CLIC_INVOICE_EMAIL_AUTO_NOPRO'=>array('type'=>'yesno','enabled'=>1, 'default'=>0),
 	'MMI_ORDER_1CLIC_API_SHIPPING'=>array('type'=>'yesno','enabled'=>1, 'default'=>0),
-	'MMI_ORDER_1CLIC_SHIPPING'=>array('type'=>'yesno','enabled'=>1), // RM3039
+	'MMI_ORDER_1CLIC_SHIPPING'=>array('type'=>'yesno','enabled'=>1, 'default'=>0), // RM3039
 	'MMI_INVOICE_EMAILSEND'=>array('type'=>'yesno','enabled'=>1, 'default'=>0),
 
 	'Shipping'=>array('type'=>'separator','enabled'=>1),
 	'SHIPPING_PDF_HIDE_WEIGHT_AND_VOLUME'=>array('type'=>'yesno','enabled'=>1, 'default'=>0),
-	'SHIPPING_PDF_HIDE_BATCH'=>array('type'=>'yesno','enabled'=>1), // MMI Hack
-	'SHIPPING_PDF_HIDE_DELIVERY_DATE'=>array('type'=>'yesno','enabled'=>1), // MMI Hack
-	'SHIPPING_PDF_ANTIGASPI'=>array('type'=>'yesno','enabled'=>1), // MMI Hack
+	'SHIPPING_PDF_HIDE_BATCH'=>array('type'=>'yesno','enabled'=>1, 'default'=>0), // MMI Hack
+	'SHIPPING_PDF_HIDE_DELIVERY_DATE'=>array('type'=>'yesno','enabled'=>1, 'default'=>0), // MMI Hack
+	'SHIPPING_PDF_ANTIGASPI'=>array('type'=>'yesno','enabled'=>1, 'default'=>0), // MMI Hack
 	'MAIN_GENERATE_SHIPMENT_WITH_PICTURE'=>array('type'=>'yesno','enabled'=>1, 'default'=>0),
 	'MMI_SHIPPING_PDF_MESSAGE'=>array('type'=>'html','enabled'=>1),
 	'MMI_SHIPPING_PDF_LABEL_BOLD'=>array('type'=>'yesno','enabled'=>1, 'default'=>0),
