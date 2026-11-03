@@ -1,0 +1,17 @@
+diff --git a/htdocs/admin/workflow.php b/htdocs/admin/workflow.php
+index 4d7d3965a90..726ae6a06fa 100644
+--- a/htdocs/admin/workflow.php
++++ b/htdocs/admin/workflow.php
+@@ -66,6 +66,12 @@ $workflowcodes = array(
+ 		'enabled'=>(isModEnabled("propal") && isModEnabled('commande')),
+ 		'picto'=>'order'
+ 	),
++	'WORKFLOW_PROPAL_AUTOCREATE_ORDER_IFNOTEXISTS'=>array(
++		'family'=>'create',
++		'position'=>11,
++		'enabled'=>(!empty($conf->propal->enabled) && !empty($conf->commande->enabled)),
++		'picto'=>'order'
++	),
+ 	'WORKFLOW_ORDER_AUTOCREATE_INVOICE'=>array(
+ 		'family'=>'create',
+ 		'position'=>20,
