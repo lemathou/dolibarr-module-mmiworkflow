@@ -52,7 +52,7 @@ Plusieurs options pour personnaliser les bordereaux d'expédition :
 - `modMMICommon`
 - `modMMIPayments`
 
-PHP ≥ 7.4, Dolibarr ≥ 11.
+PHP ≥ 7.4, Dolibarr ≥ 14.
 
 
 
