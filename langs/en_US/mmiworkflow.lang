@@ -107,3 +107,7 @@ MMISetExpeOKNotRight = You need the permission to create a shipment to change th
 OrderInValidatedStatusAlert = Some orders have no shipment: %s
 ErrorProductStockUnavailable = Insufficient stock for product: %s
 SfCstCannotValidWithFreeLine = Free line(s) detected — validation not allowed
+
+# Onglets de la page de configuration (RM4003)
+MMIWorkflowTabOrders = Orders & invoices
+MMIWorkflowTabShipping = Shipments

@@ -106,3 +106,7 @@ MMISetExpeOKNotRight = Vous devez avoir le droit de créer une expédition pour 
 OrderInValidatedStatusAlert=Certaines commandes n'ont pas d'expédition: %s
 ErrorProductStockUnavailable = Stock insuffisant pour le produit : %s
 SfCstCannotValidWithFreeLine = Ligne(s) libre(s) !! Non autorisé(s) pour validation
+
+# Onglets de la page de configuration (RM4003)
+MMIWorkflowTabOrders = Commandes & factures
+MMIWorkflowTabShipping = Expéditions
