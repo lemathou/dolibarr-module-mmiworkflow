@@ -32,3 +32,7 @@ ORDER_VALIDATE trigger: when re-validating an order that was reopened from "ship
 - Hardening: explicit `(int)` casts on every `$object->id` / `$invoice->id` / `$id` / `$lot['fk_product_lot']` interpolated into raw SQL. The API-fed `$lot['fk_product_lot']` was the only real injection vector, the rest are belt-and-braces consistency.
 - Cleanup: drop unused modulebuilder scaffolding files `mmiworkflowindex.php`, `myobject_contact.php`, `test/phpunit/MMIWorkflowFunctionalTest.php` (no top-menu was wired and no test was implemented).
 
+
+## Non publié — branche `4003-onglets-setup` (2026-12)
+
+- Page de configuration en onglets : Commandes & factures, Expéditions (RM4003, moteur d'onglets de mmicommon RM4001). Aucun paramètre ajouté ni retiré ; les constantes créées à l'activation sont inchangées. Avec un mmicommon antérieur, la page reste affichée à plat.

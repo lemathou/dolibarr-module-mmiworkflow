@@ -107,3 +107,7 @@ OrderInValidatedStatusAlert=Certaines commandes n'ont pas d'expédition: %s
 ErrorProductStockUnavailable = Stock insuffisant pour le produit : %s
 SfCstCannotValidWithFreeLine = Ligne(s) libre(s) !! Non autorisé(s) pour validation
 descWORKFLOW_PROPAL_AUTOCREATE_ORDER_IFNOTEXISTS=Créer automatiquement une commande client à la signature d'une proposition commerciale seulement s'il n'y a pas déjà une commande liée à la proposition
+
+# Onglets de la page de configuration (RM4003)
+MMIWorkflowTabOrders = Commandes & factures
+MMIWorkflowTabShipping = Expéditions
