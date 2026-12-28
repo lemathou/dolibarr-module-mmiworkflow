@@ -378,6 +378,9 @@ class ActionsMMIWorkflow extends MMI_Actions_1_0
 		$object_type = get_class($object);
 
 		if ($this->in_context($parameters, 'pdfgeneration') && $object_type=='Expedition' && $parameters['mode']=='targetwithdetails') {
+			if (!is_object($object->commande)) {
+				return 0;
+			}
 			$arrayidcontact = $object->commande->getIdContact('external', 'SHIPPING');
 			if (count($arrayidcontact) > 0) {
 				$object->fetch_contact($arrayidcontact[0]);
